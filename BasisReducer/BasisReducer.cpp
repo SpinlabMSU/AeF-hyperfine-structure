@@ -36,6 +36,9 @@
 #include <aef/aef_run.h>
 #include <aef/operators/operators.h>
 #include <aef/MolecularSystem.h>
+#include <TFile.h>
+#include <TTree.h>
+#include <aef/root_matrix_io.h>
 
 
 using namespace std::chrono;
@@ -65,6 +68,8 @@ namespace {
         c = (orient_choice)(a + 1);
         return in;
     }
+
+    bool enable_root = true;
 };
 /*
 enum qoperator:: {
@@ -89,7 +94,7 @@ struct reduced_system {
 void reduceMatrix(Eigen::MatrixXcd& opReducedOut, Eigen::MatrixXcd& opJfBasis, aef::MolecularSystem &sys, int size, Eigen::MatrixXcd *work) {
     //Eigen::MatrixXcd reducedVs = sys.Vs(Eigen::seq())
     // eigen is column major
-    // for now just reduce at the end -- todo 
+    // for now just reduce at the end -- todo reduce at the start to 
     opReducedOut.resize(size, size); opReducedOut.setZero();
     aef::matrix::group_action(*work, sys.Vs, opJfBasis);
     opReducedOut = (*work)(Eigen::seq(0, size-1), Eigen::seq(0, size-1));
@@ -122,6 +127,11 @@ void reduceAndOutputOperator(aef::MolecularSystem& sys, Eigen::MatrixXcd& op, ch
         }
         out << std::endl;
     }
+
+    if (enable_root) {
+        std::string title = fmt::format("Tree representation of Operator Matrix {} in the energy-eigenbasis", fnam);
+        aef::write_matrix_tree(opReduced, fnam, title.c_str(), 1E-10, true, true);
+    }
     *prev_time = log_time_at_point(fmt::format("Done with operator {}", fnam).c_str(), start_time, *prev_time);
 }
 
@@ -152,6 +162,12 @@ void reduceAndOutputOperatorRe(aef::MolecularSystem& sys, Eigen::MatrixXcd& op, 
         }
         out << std::endl;
     }
+
+    if (enable_root) {
+        std::string title = fmt::format("Tree representation of Operator Matrix {} in the energy-eigenbasis", fnam);
+        aef::write_matrix_tree(opReduced, fnam, title.c_str(), 1E-10, true, true);
+    }
+
     *prev_time = log_time_at_point(fmt::format("Done with operator {}", fnam).c_str(), start_time, *prev_time);
 }
 
@@ -202,29 +218,53 @@ void reduceAndOutputTransitionOperator(aef::MolecularSystem& sys,
         }
         of << std::endl;
     }
+
+    const char* tsn_type = (typ == transition_type::E) ? "E" : "M";
+    const std::string s_mpole = fmt::format("{}{}", tsn_type, order);
+
+    TTree* tree = nullptr;
+    if (enable_root){
+        std::string title = fmt::format("{} transition for operator {}", s_mpole, fnam);
+        tree = new TTree(fnam, title.c_str());
+    }
+
+    int idx, jdx;
+    double S, E_i, E_j, dE, A, B, f, eltMag;
+#define TBI(x) tree->Branch(#x, &x, #x "/I")
+#define TBR(x) tree->Branch(#x, &x, #x "/D")
+    if (tree) {
+        TBI(idx); TBI(jdx);
+        TBR(E_i); TBR(E_j); TBR(dE); 
+        TBR(S); TBR(eltMag);
+        TBR(A); TBR(B); TBR(f);
+    }
+
+
     // 
-    for (int idx = 0; idx < size; idx++) {
+    for (idx = 0; idx < size; idx++) {
         // write out row index
         for (int jdx = 0; jdx < files.size(); jdx++) {
             std::ofstream& of = *files[jdx];
             of << fmt::format("{}", idx);
         }
-        for (int jdx = 0; jdx < size; jdx++) {
+        for (jdx = 0; jdx < size; jdx++) {
             // write out element -- remember that Eigen is column major
             auto elt = opReduced(jdx, idx);
             out << fmt::format(", ({}+i*{})", std::real(elt), std::imag(elt));
             out2 << fmt::format(", {}", std::norm(elt));
             outMag << fmt::format(", {}", std::abs(elt));
 
-            const double S = std::norm(elt);
-            const double E_i = std::real(sys.Es(idx));
-            const double E_j = std::real(sys.Es(jdx));
-            const double dE = std::abs(std::real(E_i - E_j));
+            S = std::norm(elt);
+            E_i = std::real(sys.Es(idx));
+            E_j = std::real(sys.Es(jdx));
+            dE = std::abs(std::real(E_i - E_j));
             assert(!isnan(dE));
             aef::quantum::transition_information tsn(typ, order, dE,elt);
-            double A = tsn.calc_A(); //aef::quantum::calculate_transition_rate(typ, order, dE, elt);
-            double f = tsn.calc_f();
-            const char* tsn_type = (typ == transition_type::E) ? "E" : "M";
+            A = tsn.calc_A(); //aef::quantum::calculate_transition_rate(typ, order, dE, elt);
+            f = tsn.calc_f();
+            tsn.calculate();
+            B = tsn.B;
+            
             constexpr double thresh = 1E-4;
             if (std::abs(elt) > thresh){
                 std::string strI = "";
@@ -243,6 +283,10 @@ void reduceAndOutputTransitionOperator(aef::MolecularSystem& sys,
             }
             outA << fmt::format(", {}", A);
             outf << fmt::format(", {}", f);
+
+            if (tree) {
+                tree->Fill();
+            }
         }
         for (int jdx = 0; jdx < files.size(); jdx++) {
             std::ofstream& of = *files[jdx];
@@ -252,6 +296,9 @@ void reduceAndOutputTransitionOperator(aef::MolecularSystem& sys,
     for (int jdx = 0; jdx < files.size(); jdx++) {
         std::ofstream& of = *files[jdx];
         of.close();
+    }
+    if (tree) {
+        tree->Write();
     }
     *prev_time = log_time_at_point(fmt::format("Done with operator {}", fnam).c_str(), start_time, *prev_time);
 }
@@ -422,6 +469,11 @@ int main(int argc, char **argv) {
         }
         std::cout << "]" << std::endl;
     }
+    TFile* f = nullptr;
+    if (enable_root) {
+        const char* fnam = (dpath / "rbasis.root").generic_string().c_str();
+        f = new TFile(fnam, "RECREATE");
+    }
 
 #ifdef _OPENMP
     std::cout << "Reconfiguring openmp to use the correct number of threads (the number of physical cores)." << std::endl;
@@ -566,6 +618,12 @@ int main(int argc, char **argv) {
         reduceAndOutputTransitionOperator(sys, vals2, M, 1, (char*)"M1_d11", work, rbasis_size, dpath, start_time, &prev_time);
         reduceAndOutputTransitionOperator(sys, vals3, M, 1, (char*)"M1_d1t", work, rbasis_size, dpath, start_time, &prev_time);
     }
+
+    if (f) {
+        f->Flush();
+        f->Close();
+    }
+
     return 0;
 }
 

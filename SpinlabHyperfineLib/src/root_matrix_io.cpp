@@ -38,7 +38,8 @@ TTree *aef::write_self_adj_op_tree(Eigen::MatrixXcd& op, const char* name, const
 
     matrix_tree->Branch("sidx", &sidx, "sidx/I");
     matrix_tree->Branch("re", &re, "re/D");
-    matrix_tree->Branch("re", &re, "re/D");
+    matrix_tree->Branch("im", &im, "im/D");
+    matrix_tree->Branch("mag", &im, "mag/D");
 
     for (Eigen::Index jdx = 0; jdx < nBasisElts; jdx++) {
         for (Eigen::Index idx = 0; idx <= jdx; idx++) {
