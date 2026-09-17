@@ -201,17 +201,19 @@ aef::ResultCode aef::quantum::transition_information::calculate() {
     using namespace constants;
     constexpr auto debye = unit_conversion::C_m_per_D;
     double freq_Hz_cubed = freq_MHz * freq_MHz * freq_MHz * 1E18;
-    constexpr auto F_v_coeff = 2 * h / (c*c);
+    constexpr auto F_v_coeff = 8 * pi * h / (c*c*c);
     {
         constexpr auto A_1GHz = 1E-10;
         constexpr auto freq_1GHz = 1E9;
         constexpr auto freq_1GHz_cubed = freq_1GHz * freq_1GHz * freq_1GHz;
         constexpr auto F_v_1GHz = F_v_coeff * freq_1GHz_cubed;
-        constexpr auto B_1GHz = A_1GHz / F_v_1GHz;
+        constexpr auto B_1GHz = A_1GHz / F_v_1GHz; // Hz / (J/[m^3*Hz])
+        constexpr auto B_over_c_1GHz = B_1GHz / c; // Hz / (W/[m^2*Hz])
+        constexpr auto B_over_c_1GHz_mW_mm2 = B_over_c_1GHz * 1E3;
     }
-    double F_v = 2 * h * freq_Hz_cubed;
-    //B = A / F_v;
-    {
+    double F_v = F_v_coeff * freq_Hz_cubed;
+    B = A / F_v;
+    if(false){
         constexpr double B_coeff_si = 4 * pi * pi * pi / (3 * epsilon_naught * h * h);
         constexpr double B_coeff_D2 = B_coeff_si * debye * debye;
         B = B_coeff_D2 * std::norm(mat_elt);
