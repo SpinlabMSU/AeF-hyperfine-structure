@@ -49,6 +49,7 @@
     <Compile Include="src\plot_stark_mdp.py" />
     <Compile Include="transition_histo.C" />
     <Compile Include="triangular_state_plotter.py" />
+    <Compile Include="unit_scaler.py" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="src\" />

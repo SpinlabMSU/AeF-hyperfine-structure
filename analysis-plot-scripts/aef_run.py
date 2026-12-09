@@ -34,6 +34,10 @@ _run_regex = re.compile(rf'\d+-\d\d?-\d\d?-\d+.\d+')
 def matches_run_spec(dirname):
     return _run_regex.match(dirname)
 
+def get_str_after_marker(line, marker):
+    pdx = line.index(marker) + len(marker) + 1
+    return line[pdx:]
+
 def get_ssv_val(line, marker, typ=int):
   "parse a space-seperated value line, returning the value preceeded by marker"
   pdx = line.index(marker) + len(marker) + 1
@@ -72,6 +76,9 @@ class aef_run(object):
         self.stk_lop_dur = -1
         self.mat_elt_dur = -1
         self.n_E_zs = -1 ## 
+        self.strargs = ''
+        self.args = []
+        self.param_line = ''
 
         self.cdir = os.path.join(self.path, 'state_coeffs')
         self.state_info_dir = os.path.join(self.path, 'state_info')
@@ -115,8 +122,10 @@ class aef_run(object):
             calc_search = "calculator is"
             coeff_search = "Using coefficient set"
             nbasis_line_search = "Resizing aef::MolecularSystem to"
+            args_search = 'Arguments: ['
             if n_search in line and k_search in line:
                 print(f"Found parameter line \"{line}\"")
+                self.param_line = line
 
                 #ldx = line.find(n_search) + len(n_search)
                 self.nmax = get_ssv_val(line, n_search, int)#self.nmax = int(line[ldx:].split(' ')[0])
@@ -164,6 +173,9 @@ class aef_run(object):
             elif nbasis_line_search in line:
                 nbasis_search = ", will have"
                 self.n_basis_elts = get_ssv_val(line, nbasis_search, int)
+            elif args_search in line:
+                self.strargs = get_str_after_marker(line, args_search).split(']')[0]
+                self.args = [arg.replace('}', '') for arg in self.strargs.split('{')]
         f.close()
         stk = self.parse_gnd_stark_shift()
         self.n_E_zs = stk.shape[0]

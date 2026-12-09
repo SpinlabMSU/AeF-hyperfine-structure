@@ -142,6 +142,10 @@ double aef::quantum::expect_parity(aef::MolecularSystem& calc, int32_t E_idx) {
     return ex_parity / prob_tot;
 }
 
+double aef::quantum::S_from_matrix_element(transition_type t, unsigned order, dcomplex mat_elt) {
+    return 0.0;
+}
+
 double aef::quantum::calculate_transition_rate(transition_type type, unsigned order, double energy, dcomplex mat_elt) {
     aef::quantum::transition_information tsn(type, order, energy, mat_elt);
     
