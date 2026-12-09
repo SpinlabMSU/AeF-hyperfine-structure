@@ -254,9 +254,9 @@ namespace aef {
     }
 
     // HFS parts
-    // Formulas here taken from J. Chem Phys 71, 389 (1982) [https://doi.org/10.1016/0301-0104(82)85045-3]
+    // Formulas here taken from Chem Phys 71, 389 (1982) [https://doi.org/10.1016/0301-0104(82)85045-3]
     dcomplex jf_basis_vec::H_hfs_fermi_1(jf_basis_vec other) const {
-        // Formulas here taken from J. Chem Phys 71, 389 (1982) [https://doi.org/10.1016/0301-0104(82)85045-3]
+        // Formulas here taken from Chem Phys 71, 389 (1982) [https://doi.org/10.1016/0301-0104(82)85045-3]
         if (n != other.n || f1 != other.f1 || f != other.f) return 0;
         constexpr double b_Fermi_Ra = hfs_coeff::b_Ra + hfs_coeff::c_Ra / 3.0;
         const double jp = other.j;
