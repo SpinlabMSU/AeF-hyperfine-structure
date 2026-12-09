@@ -23,6 +23,7 @@
   <ItemGroup>
     <Compile Include="aef_run.py" />
     <Compile Include="analysis_plot_scripts.py" />
+    <Compile Include="list_run_details.py" />
     <Compile Include="plot_raf_medium.py" />
     <Compile Include="plot_raf_gas.py" />
     <Compile Include="raf_state.py" />

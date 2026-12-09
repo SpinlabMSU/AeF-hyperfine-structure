@@ -109,11 +109,11 @@ if abs(Ezs[0]) > abs(Ezs[1]):
 
 
 if new_gas_plots:
-    E_sums = df[key_dE1] + df[key_dE2] + df[key_dE3] + df[key_dE4] + df[key_dE5]
-    E_avgs = E_sums / 5.0
+    E_sums = df[key_dE1] + df[key_dE2] #+ df[key_dE3] + df[key_dE4] #+ df[key_dE5]
+    E_avgs = E_sums / 2.0
     dE_f10s = (df[key_dE1] - E_avgs)
-    dE_f1ts = (df[key_dE4] - E_avgs)
-    dE_f11s = (df[key_dE5] - E_avgs)
+    dE_f1ts = (df[key_dE2] - E_avgs)
+    dE_f11s = (df[key_dE3] - E_avgs)
 
 
 mid_idx = len(Ezs) // 2

@@ -93,7 +93,7 @@ namespace aef {
 #endif
         // note: all sources I have seen ignore the nuclear spin-nuclear spin term
         // it's probably too small to matter under this approximation anyways
-        return hfs_Ra;// +hfs_F + hfs_I1dotI2;
+        return hfs_Ra + hfs_F; // +hfs_I1dotI2;
     }
 
     dcomplex jf_basis_vec::H_st(jf_basis_vec other, double E_z) const {
