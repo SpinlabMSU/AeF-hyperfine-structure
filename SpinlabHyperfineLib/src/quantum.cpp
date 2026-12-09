@@ -263,6 +263,7 @@ double aef::quantum::transition_information::base_rate() const {
             constexpr double k_rad_700THz = omega_700THz / c;
             constexpr double k_700THz_cubed = k_rad_700THz * k_rad_700THz * k_rad_700THz;
             constexpr double est_A_700THz = coeff * k_700THz_cubed;
+            constexpr double lifetime = 1 / est_A_700THz;
         }
 
         {
@@ -270,6 +271,7 @@ double aef::quantum::transition_information::base_rate() const {
             constexpr double k_rad_7GHz = omega_7GHz / c;
             constexpr double k_7GHz_cubed = k_rad_7GHz * k_rad_7GHz * k_rad_7GHz;
             constexpr double est_A_7GHz = coeff * k_7GHz_cubed;
+            constexpr double lifetime_days = 1 / est_A_7GHz / 3600 / 24;
         }
 
         return coeff *  k_rad * k_rad * k_rad;
