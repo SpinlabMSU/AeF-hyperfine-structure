@@ -346,7 +346,7 @@ namespace aef {
         if (n != np || f != fp) return 0;
 
         const double w6j_jpsnsj = w6j(jp, S, n, S, j, 1);
-        const double w6j_f1pjpjf1 = w6j(f1p, jp, I_1, j, f1, j);
+        const double w6j_f1pjpjf1 = w6j(f1p, jp, I_1, j, f1, 1);
         const double w6j_ff1pf1 = w6j(f, f1p, I_2, 1, I_2, f1);
 
         return this->H_hfs_fermi_2(other, w6j_jpsnsj, w6j_f1pjpjf1, w6j_ff1pf1);
@@ -381,7 +381,7 @@ namespace aef {
         constexpr double mag_coeff = c_F * constexpr_sqrt(10.0 / 3.0) * q_mag(S) * q_mag(I_2);
         const double mag = mag_coeff * xi_prime(n, np) * xi_prime(j, jp) * xi_prime(f1, f1p);
 
-        return parity(t) * w3j_n2np * w6j_f1pjpjf1 * w6j_ff1pf1 * w9j_nnpsspjjp;
+        return parity(t) * mag * w3j_n2np * w6j_f1pjpjf1 * w6j_ff1pf1 * w9j_nnpsspjjp;
     }
 
     dcomplex jf_basis_vec::H_hfs_dipole_2(jf_basis_vec other) const {
@@ -394,7 +394,7 @@ namespace aef {
         if (f != fp) return 0.0;
 
         const double w3j_n2np = w3j(n, 2, np, 0, 0, 0);
-        const double w6j_f1pjpjf1 = w6j(f1p, jp, I_1, j, f1, j);
+        const double w6j_f1pjpjf1 = w6j(f1p, jp, I_1, j, f1, 1);
         const double w6j_ff1pf1 = w6j(f, f1p, I_2, 1, I_2, f1);
         const double w9j_nnpsspjjp = w9j(n, np, 2, S, S, 1, j, jp, 1);
 
@@ -410,7 +410,7 @@ namespace aef {
         if (n != np || f != fp) return 0.0;
 
         const double w6j_jpnsnj = w6j(jp, n, S, n, j, 1);
-        const double w6j_f1pjpjf1 = w6j(f1p, jp, I_1, j, f1, j);
+        const double w6j_f1pjpjf1 = w6j(f1p, jp, I_1, j, f1, 1);
         const double w6j_ff1pf1 = w6j(f, f1p, I_2, 1, I_2, f1);
 
         return this->H_hfs_nsr_2(other, w6j_jpnsnj, w6j_f1pjpjf1, w6j_ff1pf1);
