@@ -310,7 +310,7 @@ namespace aef {
 
         if (n != np || f1 != f1p || f != fp) return 0.0;
         const spin t = n + S + 2 * jp + I_1 + f1 + 1;
-        const double mag = constexpr_sqrt(10.0 / 3.0) * c_I_Ra * xi_prime(j, jp) * q_mag(n) * q_mag(I_1);
+        const double mag = c_I_Ra * xi_prime(j, jp) * q_mag(n) * q_mag(I_1);
 
         return parity(t) * mag * w6j_jpnsnj * w6j_f1jpj;
     }
