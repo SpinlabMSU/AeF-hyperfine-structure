@@ -116,7 +116,7 @@ namespace aef {
         //dcomplex f6j = w6j(f, 4, fp, jp, half, j) * w6j(j, 4, jp, np, half, n);
         // this is a complete guess TODO WARNING
         dcomplex f6j = w6j(f, 4, fp, f1p, half, f1) * w6j(f1, 4, f1p, jp, half, j) * w6j(j, 4, jp, np, half, n);
-        // TODO
+        // note that I have verified this a while back, previous comments indicating otherwise were leftovers
         return prf * f3f * f3n * f6j;
     }
 
