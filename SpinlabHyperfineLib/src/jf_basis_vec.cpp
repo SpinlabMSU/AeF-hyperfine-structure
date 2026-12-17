@@ -105,16 +105,12 @@ namespace aef {
         const spin m_fp = other.m_f;
 
         // Prefactor
-        // TODO check if this is correct
         dcomplex prf = K * xi(f, fp) * xi(j, jp) * xi(n, np) * xi(f1, f1p) * parity(half-m_f);
         constexpr double sqrt_5_14 = constexpr_sqrt(5.0 / 14.0);
         // 3j factors involving f and m_f
         dcomplex f3f = sqrt_5_14 * w3j(f, 4, fp, -m_f, 4, m_fp) + sqrt_5_14 * w3j(f, 4, fp, -m_f, -4, m_fp) + w3j(f, 4, fp, -m_f, 0, m_fp);
         // 3j factor involving n --> this is a constraint on n and n'
         dcomplex f3n = w3j(n, 4, np, 0, 0, 0);
-        // there need to be factors involving f1 and f1p
-        //dcomplex f6j = w6j(f, 4, fp, jp, half, j) * w6j(j, 4, jp, np, half, n);
-        // this is a complete guess TODO WARNING
         dcomplex f6j = w6j(f, 4, fp, f1p, half, f1) * w6j(f1, 4, f1p, jp, half, j) * w6j(j, 4, jp, np, half, n);
         // note that I have verified this a while back, previous comments indicating otherwise were leftovers
         return prf * f3f * f3n * f6j;
@@ -538,7 +534,7 @@ namespace aef {
         if (n == np && j == jp) {
             constexpr double i1_we_mag = constexpr_sqrt(i1 * (i1 + 1) * (2 * i1 + 1));
             dcomplex parity_I = parity(1 + j - m_f);
-            dcomplex prf_I = xi(f1, f1p) * xi(f, fp);
+            dcomplex prf_I = i1_we_mag * xi(f1, f1p) * xi(f, fp);
             dcomplex w6j_I = w6j(f1, 1, f1p, i1, j, i1p) * w6j(f, 1, fp, f1p, i2, f1);
             rme_I1 = g_I1 * constants::mu_nuclear * parity_I * prf_I * w6j_I;
         }
@@ -547,21 +543,21 @@ namespace aef {
         if (n == np && j == jp && f1 == f1p) {
             constexpr double i2_we_mag = constexpr_sqrt(i2 * (i2 + 1) * (2 * i2 + 1));
             dcomplex parity_I = parity(1 + i2 + f1 - m_f);
-            dcomplex prf_I = xi(f, fp);
+            dcomplex prf_I = i2_we_mag * xi(f, fp);
             dcomplex w6j_I = w6j(f, 1, fp, i2p, f1, i2);
             rme_I2 = g_I2 * constants::mu_nuclear * parity_I * prf_I * w6j_I;
         }
         // rotational magnetic moment
         dcomplex rme_N = 0;
-        if (j == jp && f == fp && n == np) {
+        if (n == np) {
             constexpr double thlf = 3 * half;
             double n_we_mag = sqrt(n * (n + 1) * (2 * n + 1));
             dcomplex parity_N = parity(thlf + n - m_f);
-            dcomplex prf_N = n_we_mag * xi(n, np) * xi(j, jp) * xi(f, fp);
-            dcomplex w6j_N = 0 * w6j(f1, 1, f1p, jp, i1, j) * w6j(f, 1, fp, f1p, i2, f1);;
+            dcomplex prf_N = n_we_mag * xi(f1, f1p) * xi(j, jp) * xi(f, fp);
+            dcomplex w6j_N = w6j(j, 1, jp, np, s, n)  * w6j(f1, 1, f1p, jp, i1, j) * w6j(f, 1, fp, f1p, i2, f1);
             rme_N = g_N * constants::mu_nuclear * parity_N * prf_N * w6j_N;
         }
-        // full reduced matrix element is the sum of the three contributions
+        // full reduced matrix element is the sum of the four contributions
         dcomplex reduced_mat_elt = rme_S + rme_I1 + rme_I2 + rme_N;
         // spherical tensor operator form
         dcomplex mub_t = we_factor_t * reduced_mat_elt;
