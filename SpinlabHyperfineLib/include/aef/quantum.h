@@ -46,6 +46,17 @@ namespace aef::quantum {
         M = MAGNETIC
     };
 
+
+    /// <summary>
+    /// Does the appropriate conversions from
+    /// Electric operators
+    /// </summary>
+    /// <param name="t"></param>
+    /// <param name="order"></param>
+    /// <param name=""></param>
+    /// <returns></returns>
+    double S_from_matrix_element(transition_type t, unsigned order, dcomplex mat_elt);
+
     struct transition_information {
         transition_type type;
         unsigned order;

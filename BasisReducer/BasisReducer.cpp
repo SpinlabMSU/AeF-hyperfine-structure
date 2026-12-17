@@ -230,6 +230,7 @@ void reduceAndOutputTransitionOperator(aef::MolecularSystem& sys,
 
     int idx, jdx;
     double S, E_i, E_j, dE, A, B, f, eltMag;
+    
 #define TBI(x) tree->Branch(#x, &x, #x "/I")
 #define TBR(x) tree->Branch(#x, &x, #x "/D")
     if (tree) {
@@ -301,6 +302,10 @@ void reduceAndOutputTransitionOperator(aef::MolecularSystem& sys,
         tree->Write();
     }
     *prev_time = log_time_at_point(fmt::format("Done with operator {}", fnam).c_str(), start_time, *prev_time);
+}
+
+void write_rbasis(aef::MolecularSystem &molsys) {
+    TTree* tree = new TTree("", "");
 }
 
 
