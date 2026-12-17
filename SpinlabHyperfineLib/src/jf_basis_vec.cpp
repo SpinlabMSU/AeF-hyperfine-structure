@@ -66,31 +66,10 @@ namespace aef {
 
         // H_hfs = hfs_heavy_nucleus + hfs_light_nucleus + hfs_I1dotI2
 
-#ifdef SHARE_WIGNER
-        // pre-compute wigner symbols
-        const double w6j_jpsnsj = w6j(jp, S, n, S, j, 1);
-        const double w6j_f1jpj = w6j(f1, jp, I_1, 1, I_1, j);
-        const double w6j_f1pjpjf1 = w6j(f1p, jp, I_1, j, f1, j);
-        const double w6j_ff1pf1 = w6j(f, f1p, I_2, 1, I_2, f1);
-        const double w6j_jpnsnj = w6j(jp, n, S, n, j, 1); // for NSR
-
-        const double w3j_n2np = w3j(n, 2, np, 0, 0, 0);
-        const double w9j_nnpsspjjp = w9j(n, np, 2, S, S, 1, j, jp, 1);
-
-        // hyperfine structure resulting from the heavy nucleus $^{225}Ra$
-        dcomplex hfs_Ra = this->H_hfs_fermi_1(other, w6j_jpsnsj, w6j_f1jpj) +
-            this->H_hfs_dipole_1(other, w3j_n2np, w6j_f1jpj, w9j_nnpsspjjp) +
-            this->H_hfs_nsr_1(other, w6j_jpsnsj, w6j_f1jpj);
-        // hyperfine structure resulting from the light nucleus $^{19}F$
-        dcomplex hfs_F = this->H_hfs_fermi_2(other, w6j_jpsnsj, w6j_f1pjpjf1, w6j_ff1pf1) +
-            this->H_hfs_dipole_2(other, w3j_n2np, w6j_f1pjpjf1, w6j_ff1pf1, w9j_nnpsspjjp) +
-            this->H_hfs_nsr_2(other, w6j_jpnsnj, w6j_f1pjpjf1, w6j_ff1pf1);
-        dcomplex hfs_I1dotI2 = 0;
-#else
         dcomplex hfs_Ra = H_hfs_fermi_1(other) + H_hfs_dipole_1(other) + H_hfs_nsr_1(other);
         dcomplex hfs_F = H_hfs_fermi_2(other) + H_hfs_dipole_2(other) + H_hfs_nsr_2(other);
         dcomplex hfs_I1dotI2 = 0;
-#endif
+
         // note: all sources I have seen ignore the nuclear spin-nuclear spin term
         // it's probably too small to matter under this approximation anyways
         return hfs_Ra + hfs_F; // +hfs_I1dotI2;
