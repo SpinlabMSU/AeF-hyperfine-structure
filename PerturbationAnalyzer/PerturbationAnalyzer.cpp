@@ -431,9 +431,9 @@ int main(int argc, char **argv) {
     std::ofstream out(dpath / "tv_energy_shifts.tsv");
     out << "Energy Eigenstate Index\teEDM polarization\t19F NSM Polarization\t225Ra NSM Polarization\tDelta E Z-axis Zeeman (MHz/T)"
         "\tImaginary Part of dE_EDM(MHz)\tImaginary Part of dE_19F_NSM(MHz)\tImaginary Part of dE_225Ra_NSM(MHz)\tImaginary Part of dE_ZeeZ (MHz)\t";
-    out << "Re(<psi|dz|psi>)\tIm(<psi|dz|psi>)\t";
     out << "Re(<psi|dx|psi>)\tIm(<psi|dx|psi>)\t";
     out << "Re(<psi|dy|psi>)\tIm(<psi|dy|psi>)\t";
+    out << "Re(<psi|dz|psi>)\tIm(<psi|dz|psi>)\t";
     out << std::endl;
     for (int idx = 0; idx < sys.nBasisElts; idx++) {
         dcomplex dE_EDM = dEs_eEDM(idx);
