@@ -36,6 +36,10 @@ plt.rcParams.update({'font.size': 16})
 plt.rc('figure', titlesize=20)
 MHz_per_K = scipy.constants.k / scipy.constants.h * 1e-6
 
+label_no="Gas Phase"
+label_en="Embedded In Solid"
+en_no_over=False # enable using "wrong" enabled/not if True
+
 if len(sys.argv) < 3:
     print(f"usage: {sys.argv[0]} <dirname_deven> <dirname_nodev>")
     #exit(1)
@@ -46,6 +50,12 @@ if len(sys.argv) < 3:
     # run without devonshire potential
     #rundir_nodev = r'C:\Users\nusgart\source\AeF-hyperfine-structure\output\2023-07-17-232644.7464130'
     rundir_nodev = r'C:\Users\nusgart\source\AeF-hyperfine-structure\output\2023-07-18-185338.4873197'
+if len(sys.argv) >= 5:
+    rundir_deven = os.path.abspath(sys.argv[1])
+    rundir_nodev = os.path.abspath(sys.argv[2])
+    label_en = sys.argv[3]
+    label_no = sys.argv[4]
+    en_no_over = True
 else:
     rundir_deven = os.path.abspath(sys.argv[1])
     rundir_nodev = os.path.abspath(sys.argv[2])
@@ -175,13 +185,13 @@ print(f"Outputting files to: {outdir}")
 # load 
 arr_Ez_en, arr_Dz_en, dev_en_en, dev_K_en = load_run_info(rundir_deven)
 
-if not dev_en_en:
+if not en_no_over and not dev_en_en:
     print(f"Error: devonshire wasn't actually enabled in \"enabled\" run {rundir_deven}")
     raise RuntimeError(f"devonshire not enabled in \"enabled\" run {rundir_deven}")
 
 arr_Ez_no, arr_Dz_no, dev_en_no, dev_K_no = load_run_info(rundir_nodev)
 
-if dev_en_no:
+if not en_no_over and dev_en_no:
     print(f"Error: devonshire was enabled in \"disabled\" run {rundir_nodev}")
     raise RuntimeError(f"devonshire is enabled in \"disabled\" run {rundir_nodev}")
 
@@ -210,8 +220,8 @@ title_text = f"Degree of Molecular Orientation along the externally-applied elec
 plt.title(title_text)
 plt.xlabel('Externally applied electric field strength (kV/cm)')
 plt.ylabel('Degree of Molecular Orientation (unitless, 0 to 1)')
-plt.plot(Ez_no / 1000, f(Dz_no), 'bo', label=f"Gas Phase")
-plt.plot(Ez_en / 1000, f(Dz_en), 'ro', label=f"Embedded In Solid")
+plt.plot(Ez_no / 1000, f(Dz_no), 'bo', label=label_no)
+plt.plot(Ez_en / 1000, f(Dz_en), 'ro', label=label_en)
 plt.tight_layout()
 plt.legend()
 #plt.subplots_adjust(top=0.9, bottom=0, right=1, left=0)
